@@ -27,15 +27,27 @@ object Repo {
   listOf("news","новост","cnn","bbc","euronews","rt ").any{s.contains(it)}->"Новости"
   listOf("sport","футбол","football","espn","eurosport","nba").any{s.contains(it)}->"Спорт"
   listOf("movie","cinema","кино","film","cine").any{s.contains(it)}->"Кино"
-  listOf("music","музык","mtv","vevo","musique","musik","musica","dance","dj set","club","electronic").any{s.contains(it)}->"Музыка"
+  listOf("music","музык","mtv","vevo","musique","musik","musica","dance","dj set","club","electronic","rock","pop music","concert","festival","hits").any{s.contains(it)}->"Музыка"
   listOf("kids","детск","cartoon","disney").any{s.contains(it)}->"Детские"
   listOf("discovery","history","document","документ").any{s.contains(it)}->"Познавательные"
   else->"Развлекательные"
  }}
  private fun country(raw:String,group:String):String {
-  val code=raw.split(';',',',' ').firstOrNull{it.length==2&&it.all{ch->ch.isLetter()}}?.uppercase(Locale.ROOT)
-   ?:Regex("^([A-Z]{2})\\s*[|:/-]").find(group)?.groupValues?.get(1)
-  return if(code.isNullOrBlank())"Не указана" else runCatching{Locale("",code).getDisplayCountry(Locale("ru")).ifBlank{"Не указана"}}.getOrDefault("Не указана")
+  val rawValue=raw.trim()
+  val groupCode=Regex("^([A-Z]{2})\\s*[|:/-]").find(group)?.groupValues?.get(1).orEmpty()
+  val candidate=rawValue.split(';',',','|').firstOrNull()?.trim()?.uppercase(Locale.ROOT).orEmpty().ifBlank{groupCode}
+  val iso=Locale.getISOCountries()
+  if(candidate.length==2&&candidate in iso)
+   return runCatching{Locale("",candidate).getDisplayCountry(Locale("ru")).ifBlank{"Не указана"}}.getOrDefault("Не указана")
+  if(rawValue.isNotBlank()){
+   val matched=iso.firstOrNull{code->
+    val locale=Locale("",code)
+    rawValue.equals(locale.getDisplayCountry(Locale("ru")),true)||
+     rawValue.equals(locale.getDisplayCountry(Locale.ENGLISH),true)
+   }
+   if(matched!=null)return Locale("",matched).getDisplayCountry(Locale("ru"))
+  }
+  return "Не указана"
  }
  fun parse(text:String,src:PlaylistSource):List<Ch>{
   val out=mutableListOf<Ch>();var info=""
