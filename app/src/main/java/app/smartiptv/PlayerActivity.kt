@@ -167,6 +167,8 @@ class PlayerActivity:ComponentActivity(){
   Text(label,color=Color.White,fontSize=13.sp)
  }
 }
+}
+
 @androidx.compose.runtime.Composable
 private fun PlayerLoadingRing(modifier:Modifier=Modifier){
  androidx.compose.foundation.Canvas(modifier.size(48.dp)){
