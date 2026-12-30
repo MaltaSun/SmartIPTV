@@ -23,16 +23,16 @@ object Repo {
  fun status(c:Context)=c.getSharedPreferences("sources_status",0)
  private fun file(c:Context,id:String)=File(c.filesDir,"source_"+id+".m3u")
  fun enabledSources(c:Context):Set<String> = (prefs(c).getStringSet("enabled_sources",null)?:sources.map{it.id}.toSet()).toSet()
- private fun genre(n:String):String {val s=n.lowercase(Locale.ROOT);return when{
+ fun genreOf(n:String):String {val s=n.lowercase(Locale.ROOT);return when{
   listOf("news","новост","cnn","bbc","euronews","rt ").any{s.contains(it)}->"Новости"
   listOf("sport","футбол","football","espn","eurosport","nba").any{s.contains(it)}->"Спорт"
   listOf("movie","cinema","кино","film","cine").any{s.contains(it)}->"Кино"
-  listOf("music","музык","mtv","vevo","musique","musik","musica","dance","dj set","club","electronic","rock","pop music","concert","festival","hits").any{s.contains(it)}->"Музыка"
+  listOf("music","музык","mtv","vevo","musique","musik","musica","dance","dj set","club","electronic","rock","pop","classical","jazz","pop music","concert","festival","hits").any{s.contains(it)}->"Музыка"
   listOf("kids","детск","cartoon","disney").any{s.contains(it)}->"Детские"
   listOf("discovery","history","document","документ").any{s.contains(it)}->"Познавательные"
   else->"Развлекательные"
  }}
- private fun country(raw:String,group:String):String {
+ fun countryOf(raw:String,group:String):String {
   val rawValue=raw.trim()
   val groupCode=Regex("^([A-Z]{2})\\s*[|:/-]").find(group)?.groupValues?.get(1).orEmpty()
   val candidate=rawValue.split(';',',','|').firstOrNull()?.trim()?.uppercase(Locale.ROOT).orEmpty().ifBlank{groupCode}
@@ -59,7 +59,7 @@ object Repo {
     val name=info.substringAfterLast(',').trim().ifEmpty{attr("tvg-name").ifEmpty{"Без названия"}}
     val type=when{src.id=="nexonicradio"->"Радио";line.contains("youtube.com",true)||line.contains("youtu.be",true)->"YouTube";line.contains("twitch.tv",true)->"Twitch";line.contains("radio",true)||line.endsWith(".mp3",true)||group.contains("radio",true)->"Радио";else->"ТВ"}
     val lang=attr("tvg-language").split(';').firstOrNull()?.trim()?.ifBlank{null}?: "Не указан"
-    out+=Ch(name,group,attr("tvg-logo"),line,country(attr("tvg-country"),group),genre(name+" "+group),type,lang,src.id,src.name,attr("tvg-id"),src.id=="freetv"||src.id=="legalfree"||src.id=="nexonic"||src.id=="nexonicradio");info=""
+    out+=Ch(name,group,attr("tvg-logo"),line,countryOf(attr("tvg-country"),group),genreOf(name+" "+group),type,lang,src.id,src.name,attr("tvg-id"),src.id=="freetv"||src.id=="legalfree"||src.id=="nexonic"||src.id=="nexonicradio");info=""
    }
   }
   return out
