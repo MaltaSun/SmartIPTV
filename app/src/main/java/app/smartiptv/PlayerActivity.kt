@@ -118,7 +118,7 @@ class PlayerActivity:ComponentActivity(){
     }
    }else false
   }.clickable{controls.value=!controls.value}){
-   AndroidView(factory={ctx->PlayerView(ctx).apply{useController=false;setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER);player=p;videoView=this}},update={it.player=p},modifier=Modifier.fillMaxSize())
+   AndroidView(factory={ctx->PlayerView(ctx).apply{useController=false;setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER);player=p;setOnClickListener{controls.value=!controls.value};videoView=this}},update={it.player=p},modifier=Modifier.fillMaxSize())
    if(isBuffering)PlayerLoadingRing(Modifier.align(Alignment.Center))
    AnimatedVisibility(visible,enter=fadeIn(),exit=fadeOut(),modifier=Modifier.fillMaxSize()){
     Box(Modifier.fillMaxSize()){
