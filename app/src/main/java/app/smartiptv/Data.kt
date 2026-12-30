@@ -59,7 +59,7 @@ object Repo {
     val name=info.substringAfterLast(',').trim().ifEmpty{attr("tvg-name").ifEmpty{"Без названия"}}
     val type=when{src.id=="nexonicradio"->"Радио";line.contains("youtube.com",true)||line.contains("youtu.be",true)->"YouTube";line.contains("twitch.tv",true)->"Twitch";line.contains("radio",true)||line.endsWith(".mp3",true)||group.contains("radio",true)->"Радио";else->"ТВ"}
     val lang=attr("tvg-language").split(';').firstOrNull()?.trim()?.ifBlank{null}?: "Не указан"
-    out+=Ch(name,group,attr("tvg-logo"),line,country(attr("tvg-country"),group),genre(name+" "+group),type,lang,src.id,src.name,attr("tvg-id"),src.id=="freetv"||src.id=="legalfree");info=""
+    out+=Ch(name,group,attr("tvg-logo"),line,country(attr("tvg-country"),group),genre(name+" "+group),type,lang,src.id,src.name,attr("tvg-id"),src.id=="freetv"||src.id=="legalfree"||src.id=="nexonic"||src.id=="nexonicradio");info=""
    }
   }
   return out
