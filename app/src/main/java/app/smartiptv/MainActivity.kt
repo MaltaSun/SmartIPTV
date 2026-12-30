@@ -216,7 +216,7 @@ private fun SmartIptvHome(
  }
  if(showSources)SourcesDialog(sourceEnabled,{sourceEnabled=it;Repo.prefs(context).edit().putStringSet("enabled_sources",it).apply();showSources=false;startRefresh()},{showSources=false})
  if(showXtream)XtreamDialog({base,user,pass->
-  scope.launch{busyAction=true;try{val loaded=withContext(Dispatchers.IO){XtreamClient.load(base,user,pass)};channels=(channels+loaded).distinctBy{it.url};showXtream=false}catch(e:Exception){error=e.message?:"Ошибка подключения к Xtream"};busyAction=false}
+  scope.launch{busyAction=true;try{val loaded=withContext(Dispatchers.IO){XtreamClient.load(base,user,pass)};channels=(channels+loaded).distinctBy{it.url};runCatching{withContext(Dispatchers.IO){XmltvRepository.fetch(XtreamClient.epgUrl(base,user,pass))}}.onSuccess{epg=it};showXtream=false}catch(e:Exception){error=e.message?:"Ошибка подключения к Xtream"};busyAction=false}
  },{showXtream=false},busyAction)
  if(showEpg)EpgDialog({url->
   scope.launch{busyAction=true;try{epg=withContext(Dispatchers.IO){XmltvRepository.fetch(url)};showEpg=false}catch(e:Exception){error=e.message?:"Ошибка загрузки XMLTV"};busyAction=false}
