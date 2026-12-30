@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
       withContext(Dispatchers.IO){
        Repo.update(this@MainActivity){p,s->Handler(Looper.getMainLooper()).post{progress(p);phase(s)}}
       }
-      Repo.load(this@MainActivity)
+      withContext(Dispatchers.IO){Repo.load(this@MainActivity)}
      },
      onPlay={channels,start->
       PlayerActivity.queue=channels
