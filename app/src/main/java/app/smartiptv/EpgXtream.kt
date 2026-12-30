@@ -69,7 +69,7 @@ object XtreamClient {
     val extension=o.optString("container_extension").ifBlank{"ts"}
     val stream="$base/live/${enc(username)}/${enc(password)}/$id.$extension"
     val group=o.optString("category_name").ifBlank{"Xtream"}
-    out+=Ch(name,group,o.optString("stream_icon"),stream,"Не указана",group,"ТВ","Не указан","xtream","Xtream Codes",o.optString("epg_channel_id"),false)
+    out+=Ch(name,group,o.optString("stream_icon"),stream,Repo.countryOf("",group),Repo.genreOf(name+" "+group),"ТВ","Не указан","xtream","Xtream Codes",o.optString("epg_channel_id"),false)
    }
    return out
   }finally{con.disconnect()}
