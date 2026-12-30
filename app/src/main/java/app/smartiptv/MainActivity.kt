@@ -267,8 +267,7 @@ private fun SmartIptvHome(
 }
 @Composable private fun ChannelCarousel(items:List<Ch>,favorites:Set<String>,epg:Map<String,List<EpgProgram>>,onPlay:(List<Ch>,Int)->Unit,onFavorite:(String)->Unit){
  LazyRow(horizontalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(vertical=5.dp)){
-  items(items,key={it.url}){ch->
-   val position=items.indexOf(ch)
+  itemsIndexed(items,key={_,ch->ch.url}){position,ch->
    ChannelTile(ch,ch.url in favorites,epg[ch.tvgId]?.firstOrNull{System.currentTimeMillis()>=it.start&&System.currentTimeMillis()<it.stop},{
     onPlay(items,position)
    },{onFavorite(ch.url)})
