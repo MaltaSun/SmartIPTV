@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState)
   Daily.schedule(this)
+  Daily.now(this)
   setContent {
    MaterialTheme(colorScheme = darkColorScheme(
     primary=Accent,secondary=Violet,background=Night,surface=Panel,
