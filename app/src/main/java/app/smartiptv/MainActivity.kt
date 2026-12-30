@@ -33,7 +33,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
 import coil.compose.AsyncImage
@@ -239,8 +238,8 @@ private fun SmartIptvHome(
 }
 
 @Composable private fun TopAction(label:String,selected:Boolean=false,onClick:()->Unit){
- Surface(modifier=Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick=onClick).focusable(),color=if(selected)Color(0xFF1E4860)else Panel,shape=RoundedCornerShape(14.dp)){
-  Text(label,color=if(selected)Accent else Color.White,fontSize=12.sp,modifier=Modifier.padding(horizontal=13.dp,vertical=10.dp))
+ Box(Modifier.clip(RoundedCornerShape(14.dp)).background(if(selected)Color(0xFF1E4860)else Panel).clickable(onClick=onClick).focusable().padding(horizontal=13.dp,vertical=10.dp)){
+  Text(label,color=if(selected)Accent else Color.White,fontSize=12.sp)
  }
 }
 @Composable private fun SearchBox(value:String,onChange:(String)->Unit,modifier:Modifier=Modifier){
@@ -253,11 +252,9 @@ private fun SmartIptvHome(
  }
 }
 @Composable private fun FilterPill(label:String,value:String,onClick:()->Unit){
- Surface(modifier=Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick=onClick).focusable(),color=Panel,shape=RoundedCornerShape(14.dp)){
-  Column(Modifier.padding(horizontal=12.dp,vertical=6.dp)){
-   Text(label.uppercase(),fontSize=9.sp,color=Muted,letterSpacing=1.sp)
-   Text(value,fontSize=12.sp,color=Accent,maxLines=1,overflow=TextOverflow.Ellipsis)
-  }
+ Column(Modifier.clip(RoundedCornerShape(14.dp)).background(Panel).clickable(onClick=onClick).focusable().padding(horizontal=12.dp,vertical=6.dp)){
+  Text(label.uppercase(),fontSize=9.sp,color=Muted,letterSpacing=1.sp)
+  Text(value,fontSize=12.sp,color=Accent,maxLines=1,overflow=TextOverflow.Ellipsis)
  }
 }
 @Composable private fun SectionTitle(title:String,subtitle:String){
@@ -277,24 +274,22 @@ private fun SmartIptvHome(
  }
 }
 @Composable private fun ChannelTile(ch:Ch,favorite:Boolean,program:EpgProgram?,onClick:()->Unit,onFavorite:()->Unit){
- Surface(modifier=Modifier.width(190.dp).height(136.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick=onClick).focusable(),color=Color(0xFF151E30),shape=RoundedCornerShape(16.dp)){
-  Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.SpaceBetween){
-   Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween,modifier=Modifier.fillMaxWidth()){
-    AsyncImage(model=ch.logo,contentDescription=null,modifier=Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)))
-    Text(if(ch.url.isNotBlank())"LIVE" else "",fontSize=9.sp,color=Accent,fontWeight=FontWeight.Bold)
-    Text(if(favorite)"★" else "☆",fontSize=20.sp,color=Color(0xFFFFD166),modifier=Modifier.clickable{onFavorite()})
-   }
-   Column{
-    Text(ch.name,fontSize=14.sp,color=Color.White,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-    Text(program?.title?: "${ch.country} · ${ch.genre}",fontSize=10.sp,color=Muted,maxLines=1,overflow=TextOverflow.Ellipsis)
-   }
+ Column(Modifier.width(190.dp).height(136.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF151E30)).clickable(onClick=onClick).focusable().padding(12.dp),verticalArrangement=Arrangement.SpaceBetween){
+  Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween,modifier=Modifier.fillMaxWidth()){
+   AsyncImage(model=ch.logo,contentDescription=null,modifier=Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)))
+   Text("LIVE",fontSize=9.sp,color=Accent,fontWeight=FontWeight.Bold)
+   Text(if(favorite)"★" else "☆",fontSize=20.sp,color=Color(0xFFFFD166),modifier=Modifier.clickable{onFavorite()})
+  }
+  Column{
+   Text(ch.name,fontSize=14.sp,color=Color.White,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+   Text(program?.title?: "${ch.country} · ${ch.genre}",fontSize=10.sp,color=Muted,maxLines=1,overflow=TextOverflow.Ellipsis)
   }
  }
 }
 
 @Composable private fun ChoiceDialog(title:String,options:List<String>,selected:String,onSelect:(String)->Unit,onDismiss:()->Unit){
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Surface(color=Panel,shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth(0.55f).heightIn(max=620.dp)){
+  Box(Modifier.fillMaxWidth(0.55f).heightIn(max=620.dp).clip(RoundedCornerShape(22.dp)).background(Panel)){
    Column(Modifier.padding(22.dp)){
     Text(title,fontSize=20.sp,fontWeight=FontWeight.Bold,color=Color.White)
     Spacer(Modifier.height(12.dp))
@@ -310,7 +305,7 @@ private fun SmartIptvHome(
 @Composable private fun SourcesDialog(enabled:Set<String>,onSave:(Set<String>)->Unit,onDismiss:()->Unit){
  var selected by remember(enabled){mutableStateOf(enabled)}
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Surface(color=Panel,shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth(0.62f).heightIn(max=650.dp)){
+  Box(Modifier.fillMaxWidth(0.62f).heightIn(max=650.dp).clip(RoundedCornerShape(22.dp)).background(Panel)){
    Column(Modifier.padding(22.dp)){
     Text("ИСТОЧНИКИ КАНАЛОВ",fontSize=20.sp,color=Color.White,fontWeight=FontWeight.Bold)
     LazyColumn(Modifier.weight(1f,false)){items(Repo.sources){src->
@@ -349,7 +344,7 @@ private fun SmartIptvHome(
 }
 @Composable private fun FormDialog(title:String,onDismiss:()->Unit,content:@Composable ColumnScope.()->Unit){
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Surface(color=Panel,shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth(0.55f)){
+  Box(Modifier.fillMaxWidth(0.55f).clip(RoundedCornerShape(22.dp)).background(Panel)){
    Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
     Text(title,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Bold);content()
     Button(onClick=onDismiss){Text("Закрыть")}
