@@ -8,6 +8,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
@@ -31,7 +32,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
 import kotlinx.coroutines.delay
@@ -141,7 +141,7 @@ class PlayerActivity:ComponentActivity(){
    }
    if(listOpen){
     Dialog(onDismissRequest={listOpen=false},properties=DialogProperties(usePlatformDefaultWidth=false)){
-     Surface(color=Color(0xFF111A2B),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth(0.65f).heightIn(max=650.dp)){
+     Box(Modifier.fillMaxWidth(0.65f).heightIn(max=650.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF111A2B))){
       Column(Modifier.padding(20.dp)){
        Text("СПИСОК КАНАЛОВ",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
        androidx.compose.foundation.lazy.LazyColumn{
@@ -161,9 +161,8 @@ class PlayerActivity:ComponentActivity(){
   }
  }
  @Composable private fun PlayerButton(label:String,onClick:()->Unit){
-  Surface(modifier=Modifier.clickable(onClick=onClick).focusable(),color=Color(0xFF1D2A40),shape=RoundedCornerShape(12.dp)){
-   Text(label,color=Color.White,fontSize=13.sp,modifier=Modifier.padding(horizontal=15.dp,vertical=12.dp))
-  }
+ Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF1D2A40)).clickable(onClick=onClick).focusable().padding(horizontal=15.dp,vertical=12.dp)){
+  Text(label,color=Color.White,fontSize=13.sp)
  }
 }
 @androidx.compose.runtime.Composable
