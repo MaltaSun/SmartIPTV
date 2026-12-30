@@ -1,14 +1,43 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
 android {
-  namespace = "app.smartiptv"; compileSdk = 34
-  defaultConfig { applicationId = "app.smartiptv"; minSdk = 23; targetSdk = 34; versionCode = 1; versionName = "0.1" }
-  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-  kotlinOptions { jvmTarget = "17" }
+    namespace = "app.smartiptv"
+    compileSdk = 37
+    defaultConfig {
+        applicationId = "app.smartiptv"
+        minSdk = 23
+        targetSdk = 36
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+    buildFeatures { compose = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 }
 dependencies {
-  implementation("androidx.media3:media3-exoplayer:1.4.1")
-  implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
-  implementation("androidx.media3:media3-ui:1.4.1")
-  implementation("androidx.work:work-runtime-ktx:2.9.1")
-  implementation("io.coil-kt:coil:2.7.0")
+    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    implementation(composeBom)
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
+    implementation("androidx.tv:tv-material:1.1.0")
+    implementation("androidx.tv:tv-foundation:1.0.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.media3:media3-exoplayer:1.11.2")
+    implementation("androidx.media3:media3-exoplayer-hls:1.11.2")
+    implementation("androidx.media3:media3-exoplayer-dash:1.11.2")
+    implementation("androidx.media3:media3-ui:1.11.2")
+    implementation("androidx.work:work-runtime-ktx:2.11.0")
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("androidx.documentfile:documentfile:1.1.0")
+    implementation("androidx.tvprovider:tvprovider:1.0.0")
+    implementation("androidx.compose.material:material-icons-extended")
 }
