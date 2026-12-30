@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.*
@@ -135,7 +136,7 @@ private fun SmartIptvHome(
   }
  }
  val verified=remember(filtered){filtered.filter{it.isFree&&Repo.isWorking(context,it)}.distinctBy{it.url}}
- val rest=remember(filtered,verified){filtered.filterNot{it.url in verified.map(Ch::url).toSet()}.distinctBy{it.url}}
+ val verifiedUrls=remember(verified){verified.mapTo(hashSetOf()){it.url}}\n val rest=remember(filtered,verifiedUrls){filtered.filterNot{it.url in verifiedUrls}.distinctBy{it.url}}
  val countries=remember(channels){listOf("Все страны")+channels.map{it.country}.filter{it!="Не указана"}.distinct().sorted()}
  val languages=remember(channels){listOf("Все языки")+channels.map{it.language}.filter{it!="Не указан"}.distinct().sorted()}
  val genres=listOf("Все жанры","Музыка","Новости","Спорт","Кино","Детские","Познавательные","Развлекательные","Другое")
