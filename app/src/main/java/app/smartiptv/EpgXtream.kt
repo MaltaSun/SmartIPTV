@@ -56,7 +56,8 @@ object XmltvRepository {
 
 object XtreamClient {
  private fun enc(s:String)=URLEncoder.encode(s,"UTF-8")
- fun epgUrl(baseUrl:String,username:String,password:String):String{val base=baseUrl.trim().trimEnd('/');return "$base/xmltv.php?username=${enc(username)}&password=${enc(password)}"}\n fun load(baseUrl:String,username:String,password:String):List<Ch>{
+ fun epgUrl(baseUrl:String,username:String,password:String):String{val base=baseUrl.trim().trimEnd('/');return "$base/xmltv.php?username=${enc(username)}&password=${enc(password)}"}
+ fun load(baseUrl:String,username:String,password:String):List<Ch>{
   val base=baseUrl.trim().trimEnd('/')
   require(base.startsWith("http://")||base.startsWith("https://")){"Адрес сервера должен начинаться с http:// или https://"}
   val url="$base/player_api.php?username=${enc(username)}&password=${enc(password)}&action=get_live_streams"
