@@ -10,6 +10,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -35,6 +38,7 @@ import androidx.tv.material3.darkColorScheme
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -100,7 +104,7 @@ private fun SmartIptvHome(
  var activeEpg by remember{mutableStateOf<EpgProgram?>(null)}
  var busyAction by remember{mutableStateOf(false)}
  var sourceEnabled by remember{mutableStateOf(Repo.enabledSources(context))}
- val favorites=(Repo.prefs(context).getStringSet("fav",emptySet())?:emptySet()).toSet()
+ var favorites by remember { mutableStateOf((Repo.prefs(context).getStringSet("fav",emptySet())?:emptySet()).toSet()) }\n fun toggleFavorite(url:String){favorites=if(url in favorites)favorites-url else favorites+url;Repo.prefs(context).edit().putStringSet("fav",favorites).apply()}
 
  fun startRefresh(){
   scope.launch{
@@ -117,7 +121,7 @@ private fun SmartIptvHome(
   val stale=System.currentTimeMillis()-Repo.prefs(context).getLong("updated",0)>6*3600_000
   if(channels.isEmpty()||stale)startRefresh() else isLoading=false
  }
- val filtered=remember(channels,query,country,genre,kind,language,favoritesOnly,favorites){
+ LaunchedEffect(Unit){while(true){delay(15000);if(channels.isNotEmpty())channels=channels.toList()}}\n val filtered=remember(channels,query,country,genre,kind,language,favoritesOnly,favorites){
   channels.filter{c->
    (!favoritesOnly||c.url in favorites)&&
    (query.isBlank()||listOf(c.name,c.group,c.country,c.language,c.genre).any{it.contains(query,true)})&&
@@ -153,12 +157,22 @@ private fun SmartIptvHome(
      }
     }
     Spacer(Modifier.height(16.dp))
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-     SearchBox(query,{query=it},Modifier.weight(1f))
-     FilterPill("Страна",country){filterDialog="country"}
-     FilterPill("Жанр",genre){filterDialog="genre"}
-     FilterPill("Тип",kind){filterDialog="kind"}
-     FilterPill("Язык",language){filterDialog="language"}
+    BoxWithConstraints(Modifier.fillMaxWidth()){
+     if(maxWidth<760.dp){
+      Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+       SearchBox(query,{query=it},Modifier.fillMaxWidth())
+       Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+        FilterPill("Страна",country){filterDialog="country"};FilterPill("Жанр",genre){filterDialog="genre"}
+        FilterPill("Тип",kind){filterDialog="kind"};FilterPill("Язык",language){filterDialog="language"}
+       }
+      }
+     }else{
+      Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+       SearchBox(query,{query=it},Modifier.weight(1f))
+       FilterPill("Страна",country){filterDialog="country"};FilterPill("Жанр",genre){filterDialog="genre"}
+       FilterPill("Тип",kind){filterDialog="kind"};FilterPill("Язык",language){filterDialog="language"}
+      }
+     }
     }
     Spacer(Modifier.height(12.dp))
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
@@ -175,16 +189,10 @@ private fun SmartIptvHome(
     LazyColumn(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(bottom=24.dp)){
      if(verified.isNotEmpty()){
       item { SectionTitle("БЕСПЛАТНЫЕ · ПРОВЕРЕННЫЕ", "Доступность подтверждена последней проверкой · ${verified.size}") }
-      item { ChannelCarousel(verified,favorites,epg,onPlay,{url->
-       val f=(Repo.prefs(context).getStringSet("fav",emptySet())?:emptySet()).toSet()
-       Repo.prefs(context).edit().putStringSet("fav",if(url in f)f-url else f+url).apply()
-      }) }
+      item { ChannelCarousel(verified,favorites,epg,onPlay,{url->toggleFavorite(url)}) }
      }
      item { SectionTitle(if(verified.isEmpty())"КАТАЛОГ КАНАЛОВ" else "ОСТАЛЬНЫЕ КАНАЛЫ","Все прочие доступные источники · ${rest.size}") }
-     item { ChannelCarousel(rest,favorites,epg,onPlay,{url->
-      val f=(Repo.prefs(context).getStringSet("fav",emptySet())?:emptySet()).toSet()
-      Repo.prefs(context).edit().putStringSet("fav",if(url in f)f-url else f+url).apply()
-     }) }
+     item { ChannelCarousel(rest,favorites,epg,onPlay,{url->toggleFavorite(url)}) }
      if(filtered.isEmpty()&&!isLoading)item{Text("По выбранным фильтрам ничего не найдено",color=Muted,modifier=Modifier.padding(30.dp))}
     }
    }
