@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -205,7 +207,7 @@ private fun SmartIptvHome(
   if(isLoading&&channels.isNotEmpty()){
    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xEE10182A)).padding(horizontal=28.dp,vertical=10.dp)){
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(phase,color=Color.White,fontSize=12.sp);Text("$progress%",color=Accent,fontSize=12.sp)}
-    androidx.tv.material3.LinearProgressIndicator(progress={progress/100f},modifier=Modifier.fillMaxWidth().height(3.dp))
+    ProgressTrack(progress)
    }
   }
  }
@@ -231,7 +233,7 @@ private fun SmartIptvHome(
    Text("SMART IPTV",fontSize=36.sp,fontWeight=FontWeight.Black,color=Color.White,letterSpacing=3.sp)
    Spacer(Modifier.height(12.dp));Text("WORLDWIDE STREAMING",fontSize=11.sp,color=Accent,letterSpacing=3.sp)
    Spacer(Modifier.height(38.dp))
-   androidx.tv.material3.LinearProgressIndicator(progress={progress/100f},modifier=Modifier.fillMaxWidth().height(5.dp))
+   ProgressTrack(progress)
    Spacer(Modifier.height(12.dp))
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(phase,color=Muted,fontSize=13.sp);Text("$progress%",color=Accent,fontWeight=FontWeight.Bold)}
    Spacer(Modifier.height(8.dp));Text("Подготавливаем телеканалы и программы передач",color=Muted,fontSize=11.sp)
