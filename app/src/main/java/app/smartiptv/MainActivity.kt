@@ -122,7 +122,8 @@ private fun SmartIptvHome(
   val stale=System.currentTimeMillis()-Repo.prefs(context).getLong("updated",0)>6*3600_000
   if(channels.isEmpty()||stale)startRefresh() else isLoading=false
  }
- LaunchedEffect(Unit){while(true){delay(15000);if(channels.isNotEmpty())channels=channels.toList()}}\n val filtered=remember(channels,query,country,genre,kind,language,favoritesOnly,favorites){
+ LaunchedEffect(Unit){while(true){delay(15000);if(channels.isNotEmpty())channels=channels.toList()}}
+ val filtered=remember(channels,query,country,genre,kind,language,favoritesOnly,favorites){
   channels.filter{c->
    (!favoritesOnly||c.url in favorites)&&
    (query.isBlank()||listOf(c.name,c.group,c.country,c.language,c.genre).any{it.contains(query,true)})&&
