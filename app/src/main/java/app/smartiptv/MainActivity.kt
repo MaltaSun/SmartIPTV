@@ -104,7 +104,8 @@ private fun SmartIptvHome(
  var activeEpg by remember{mutableStateOf<EpgProgram?>(null)}
  var busyAction by remember{mutableStateOf(false)}
  var sourceEnabled by remember{mutableStateOf(Repo.enabledSources(context))}
- var favorites by remember { mutableStateOf((Repo.prefs(context).getStringSet("fav",emptySet())?:emptySet()).toSet()) }\n fun toggleFavorite(url:String){favorites=if(url in favorites)favorites-url else favorites+url;Repo.prefs(context).edit().putStringSet("fav",favorites).apply()}
+ var favorites by remember { mutableStateOf((Repo.prefs(context).getStringSet("fav",emptySet())?:emptySet()).toSet()) }
+ fun toggleFavorite(url:String){favorites=if(url in favorites)favorites-url else favorites+url;Repo.prefs(context).edit().putStringSet("fav",favorites).apply()}
 
  fun startRefresh(){
   scope.launch{
