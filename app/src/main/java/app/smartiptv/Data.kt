@@ -35,7 +35,7 @@ object Repo {
  fun countryOf(raw:String,group:String):String {
   val rawValue=raw.trim()
   val groupCode=Regex("^([A-Z]{2})\\s*[|:/-]").find(group)?.groupValues?.get(1).orEmpty()
-  val candidate=rawValue.split(';',',','|').firstOrNull()?.trim()?.uppercase(Locale.ROOT).orEmpty().ifBlank{groupCode}
+  val candidate=rawValue.split(';',',','|').firstOrNull()?.trim()?.uppercase(Locale.ROOT).orEmpty().ifBlank{groupCode}.let{if(it=="UK")"GB" else it}
   val iso=Locale.getISOCountries()
   if(candidate.length==2&&candidate in iso)
    return runCatching{Locale("",candidate).getDisplayCountry(Locale("ru")).ifBlank{"Не указана"}}.getOrDefault("Не указана")
