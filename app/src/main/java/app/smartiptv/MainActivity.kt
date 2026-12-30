@@ -92,7 +92,7 @@ class MainActivity:Activity(){
    (country=="Все страны"||c.country==country)&&(genre=="Все жанры"||c.genre==genre)&&
    (type=="Все типы"||c.type==type)&&(language=="Все языки"||c.language==language)}
   val updated=Repo.prefs(this).getLong("updated",0)
-  val date=if(updated>0)SimpleDateFormat("dd.MM HH:mm",Locale.getDefault()).format(Date(updated))else"ещё не обновлялся"
+  val date=if(updated>0)SimpleDateFormat("dd.MM HH:mm",Locale.getDefault()).format(Date(updated)) else "ещё не обновлялся"
   title.text="Каналов: ${shown.size} / ${all.size}    ·    Обновлено: $date"
   grid.adapter=object:BaseAdapter(){
    override fun getCount()=shown.size;override fun getItem(i:Int)=shown[i];override fun getItemId(i:Int)=i.toLong()
