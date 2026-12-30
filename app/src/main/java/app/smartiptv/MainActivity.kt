@@ -294,8 +294,8 @@ private fun SmartIptvHome(
     Text(title,fontSize=20.sp,fontWeight=FontWeight.Bold,color=Color.White)
     Spacer(Modifier.height(12.dp))
     LazyColumn(verticalArrangement=Arrangement.spacedBy(4.dp)){
-     items(options){option->Surface(modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable{onSelect(option)}.focusable(),color=if(option==selected)Color(0xFF1B465C)else Color.Transparent,shape=RoundedCornerShape(10.dp)){
-      Text((if(option==selected)"✓  " else "")+option,color=if(option==selected)Accent else Color.White,modifier=Modifier.padding(12.dp),fontSize=14.sp)
+     items(options){option->Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if(option==selected)Color(0xFF1B465C)else Color.Transparent).clickable{onSelect(option)}.focusable().padding(12.dp)){
+      Text((if(option==selected)"✓  " else "")+option,color=if(option==selected)Accent else Color.White,fontSize=14.sp)
      }}
     }
    }
