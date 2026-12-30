@@ -13,7 +13,7 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 class MainActivity:Activity(){
- private var all=listOf<Ch>();private var shown=listOf<Ch>();private var query="";private var country="Все страны";private var genre="Все жанры";private var type="Все типы"
+ private var all=listOf<Ch>();private var shown=listOf<Ch>();private var query="";private var onlyFav=false;private var country="Все страны";private var genre="Все жанры";private var type="Все типы"
  private lateinit var grid:GridView;private lateinit var title:TextView;private lateinit var countries:Spinner;private lateinit var genres:Spinner;private lateinit var types:Spinner
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  private fun fav()=(Repo.prefs(this).getStringSet("fav",emptySet())?:emptySet()).toSet()
@@ -27,8 +27,8 @@ class MainActivity:Activity(){
  val root=LinearLayout(this).apply{orientation=1;setPadding(dp(10),dp(8),dp(10),0);setBackgroundColor(0xFF101116.toInt())}
  val actions=LinearLayout(this)
  fun button(t:String,f:()->Unit){actions.addView(Button(this).apply{text=t;isAllCaps=false;setOnClickListener{f()}})}
- button("Все каналы"){country="Все страны";genre="Все жанры";type="Все типы";countries.setSelection(0);genres.setSelection(0);types.setSelection(0);render()}
- button("★ Избранное"){shown=all.filter{it.url in fav()};play(shown)}
+ button("Все каналы"){onlyFav=false;country="Все страны";genre="Все жанры";type="Все типы";countries.setSelection(0);genres.setSelection(0);types.setSelection(0);render()}
+ button("★ Избранное"){onlyFav=true;render()}
  button("Обновить"){refresh()}
  root.addView(HorizontalScrollView(this).apply{addView(actions)})
  root.addView(EditText(this).apply{hint="Поиск канала";isSingleLine=true;setTextColor(Color.WHITE);addTextChangedListener(object:TextWatcher{override fun afterTextChanged(s:Editable){query=s.toString();render()};override fun beforeTextChanged(s:CharSequence,a:Int,c:Int,d:Int){};override fun onTextChanged(s:CharSequence,a:Int,c:Int,d:Int){}})})
@@ -44,7 +44,7 @@ class MainActivity:Activity(){
  override fun onResume(){super.onResume();if(::grid.isInitialized)render()}
  private fun refresh(){thread{val ok=Repo.update(this);val data=Repo.load(this);runOnUiThread{all=data;fillCountries();render();if(!ok)Toast.makeText(this,"Не удалось обновить список",Toast.LENGTH_LONG).show()}}}
  private fun render(){if(!::grid.isInitialized)return;val favorites=fav();val hidden=Repo.prefs(this).getStringSet("hidden",emptySet())?:emptySet()
- shown=all.filter{c->c.url !in hidden&&c.name.contains(query,true)&&(country=="Все страны"||c.country==country)&&(genre=="Все жанры"||c.genre==genre)&&(type=="Все типы"||c.type==type)}
+ shown=all.filter{c->c.url !in hidden&&(!onlyFav||c.url in favorites)&&c.name.contains(query,true)&&(country=="Все страны"||c.country==country)&&(genre=="Все жанры"||c.genre==genre)&&(type=="Все типы"||c.type==type)}
  title.text="Каналов: "+shown.size+" / "+all.size
  grid.adapter=object:BaseAdapter(){override fun getCount()=shown.size;override fun getItem(i:Int)=shown[i];override fun getItemId(i:Int)=i.toLong()
  override fun getView(i:Int,v:View?,p:ViewGroup):View{
