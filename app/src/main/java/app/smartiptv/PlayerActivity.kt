@@ -12,6 +12,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -129,7 +131,7 @@ class PlayerActivity:ComponentActivity(){
        Text("SMART IPTV  ·  LIVE",color=Color(0xFF35D8FF),fontSize=11.sp,fontWeight=FontWeight.Bold)
       }
      }
-     Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xDD080C16)).padding(18.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
+     Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().horizontalScroll(rememberScrollState()).background(Color(0xDD080C16)).padding(18.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
       PlayerButton("Назад"){finish()}
       Spacer(Modifier.width(10.dp));PlayerButton("◀ Пред."){next(-1)}
       Spacer(Modifier.width(10.dp));PlayerButton(if(isPlaying)"Ⅱ Пауза" else "▶ Продолжить"){togglePlay()}
@@ -141,7 +143,7 @@ class PlayerActivity:ComponentActivity(){
    }
    if(listOpen){
     Dialog(onDismissRequest={listOpen=false},properties=DialogProperties(usePlatformDefaultWidth=false)){
-     Box(Modifier.fillMaxWidth(0.65f).heightIn(max=650.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF111A2B))){
+     Box(Modifier.fillMaxWidth(0.9f).widthIn(max=760.dp).heightIn(max=650.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF111A2B))){
       Column(Modifier.padding(20.dp)){
        Text("СПИСОК КАНАЛОВ",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold)
        androidx.compose.foundation.lazy.LazyColumn{
