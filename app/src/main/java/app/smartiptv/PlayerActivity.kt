@@ -117,7 +117,7 @@ class PlayerActivity:ComponentActivity(){
    }else false
   }.clickable{controls.value=!controls.value}){
    AndroidView(factory={ctx->PlayerView(ctx).apply{useController=false;setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER);player=p;videoView=this}},update={it.player=p},modifier=Modifier.fillMaxSize())
-   if(isBuffering)androidx.tv.material3.CircularProgressIndicator(Modifier.align(Alignment.Center),color=Color(0xFF35D8FF))
+   if(isBuffering)PlayerLoadingRing(Modifier.align(Alignment.Center))
    AnimatedVisibility(visible,enter=fadeIn(),exit=fadeOut(),modifier=Modifier.fillMaxSize()){
     Box(Modifier.fillMaxSize()){
      Box(Modifier.fillMaxWidth().align(Alignment.TopCenter).background(Color(0xCC080C16)).padding(horizontal=28.dp,vertical=18.dp)){
@@ -164,5 +164,11 @@ class PlayerActivity:ComponentActivity(){
   Surface(modifier=Modifier.clickable(onClick=onClick).focusable(),color=Color(0xFF1D2A40),shape=RoundedCornerShape(12.dp)){
    Text(label,color=Color.White,fontSize=13.sp,modifier=Modifier.padding(horizontal=15.dp,vertical=12.dp))
   }
+ }
+}
+@androidx.compose.runtime.Composable
+private fun PlayerLoadingRing(modifier:Modifier=Modifier){
+ androidx.compose.foundation.Canvas(modifier.size(48.dp)){
+  drawArc(color=Color(0xFF35D8FF),startAngle=-90f,sweepAngle=270f,useCenter=false,style=androidx.compose.ui.graphics.drawscope.Stroke(width=4.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round))
  }
 }
