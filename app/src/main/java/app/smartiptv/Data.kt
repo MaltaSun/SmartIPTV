@@ -9,7 +9,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-data class Ch(val name:String,val group:String,val logo:String,val url:String,val country:String="Не указана",val genre:String="Другое",val type:String="ТВ",val language:String="Не указан",val sourceId:String="unknown",val sourceName:String="Неизвестный источник",val tvgId:String="")
+data class Ch(val name:String,val group:String,val logo:String,val url:String,val country:String="Не указана",val genre:String="Другое",val type:String="ТВ",val language:String="Не указан",val sourceId:String="unknown",val sourceName:String="Неизвестный источник",val tvgId:String="",val isFree:Boolean=false)
 data class PlaylistSource(val id:String,val name:String,val url:String,val description:String)
 object Repo {
  val sources=listOf(
@@ -27,7 +27,7 @@ object Repo {
   listOf("news","новост","cnn","bbc","euronews","rt ").any{s.contains(it)}->"Новости"
   listOf("sport","футбол","football","espn","eurosport","nba").any{s.contains(it)}->"Спорт"
   listOf("movie","cinema","кино","film","cine").any{s.contains(it)}->"Кино"
-  listOf("music","музык","mtv","vevo").any{s.contains(it)}->"Музыка"
+  listOf("music","музык","mtv","vevo","musique","musik","musica","dance","dj set","club","electronic").any{s.contains(it)}->"Музыка"
   listOf("kids","детск","cartoon","disney").any{s.contains(it)}->"Детские"
   listOf("discovery","history","document","документ").any{s.contains(it)}->"Познавательные"
   else->"Развлекательные"
@@ -47,19 +47,19 @@ object Repo {
     val name=info.substringAfterLast(',').trim().ifEmpty{attr("tvg-name").ifEmpty{"Без названия"}}
     val type=when{src.id=="nexonicradio"->"Радио";line.contains("youtube.com",true)||line.contains("youtu.be",true)->"YouTube";line.contains("twitch.tv",true)->"Twitch";line.contains("radio",true)||line.endsWith(".mp3",true)||group.contains("radio",true)->"Радио";else->"ТВ"}
     val lang=attr("tvg-language").split(';').firstOrNull()?.trim()?.ifBlank{null}?: "Не указан"
-    out+=Ch(name,group,attr("tvg-logo"),line,country(attr("tvg-country"),group),genre(name+" "+group),type,lang,src.id,src.name,attr("tvg-id"));info=""
+    out+=Ch(name,group,attr("tvg-logo"),line,country(attr("tvg-country"),group),genre(name+" "+group),type,lang,src.id,src.name,attr("tvg-id"),src.id=="freetv"||src.id=="legalfree");info=""
    }
   }
   return out
  }
- fun load(c:Context):List<Ch>{
+ fun isWorking(c:Context,ch:Ch):Boolean=status(c).contains(ch.url)&&status(c).getInt(ch.url,1)==0\n fun load(c:Context):List<Ch>{
   val selected=enabledSources(c)
   val result=sources.filter{it.id in selected}.flatMap{src->val f=file(c,src.id);if(f.exists())runCatching{parse(f.readText(),src)}.getOrDefault(emptyList())else emptyList()}
   return result.distinctBy{it.url}
  }
- @Synchronized fun update(c:Context):Boolean{
+ @Synchronized fun update(c:Context,onProgress:(Int,String)->Unit = {_,_->}):Boolean{
   val selected=enabledSources(c);if(selected.isEmpty())return false
-  var ok=0;val pool=Executors.newFixedThreadPool(4)
+  var ok=0;val completed=AtomicInteger(0);val pool=Executors.newFixedThreadPool(4)
   val jobs=sources.filter{it.id in selected}.map{src->pool.submit<Boolean>{
    runCatching{
     val con=URL(src.url).openConnection() as HttpURLConnection
@@ -73,7 +73,7 @@ object Repo {
     }finally{con.disconnect()}
    }.getOrElse{status(c).edit().putString(src.id+"_state","error").putString(src.id+"_error",it.message?:"Ошибка").apply();false}
   }}
-  pool.shutdown();jobs.forEach{if(runCatching{it.get(45,TimeUnit.SECONDS)}.getOrDefault(false))ok++};pool.shutdownNow()
+  pool.shutdown();jobs.forEachIndexed{index,job->if(runCatching{job.get(45,TimeUnit.SECONDS)}.getOrDefault(false))ok++;val n=completed.incrementAndGet();onProgress(n*100/jobs.size,"Загрузка источников: $n/${jobs.size}")};pool.shutdownNow()
   if(ok>0)prefs(c).edit().putLong("updated",System.currentTimeMillis()).apply()
   return ok>0
  }
