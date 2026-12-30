@@ -136,7 +136,8 @@ private fun SmartIptvHome(
   }
  }
  val verified=remember(filtered){filtered.filter{it.isFree&&Repo.isWorking(context,it)}.distinctBy{it.url}}
- val verifiedUrls=remember(verified){verified.mapTo(hashSetOf()){it.url}}\n val rest=remember(filtered,verifiedUrls){filtered.filterNot{it.url in verifiedUrls}.distinctBy{it.url}}
+ val verifiedUrls=remember(verified){verified.mapTo(hashSetOf()){it.url}}
+ val rest=remember(filtered,verifiedUrls){filtered.filterNot{it.url in verifiedUrls}.distinctBy{it.url}}
  val countries=remember(channels){listOf("Все страны")+channels.map{it.country}.filter{it!="Не указана"}.distinct().sorted()}
  val languages=remember(channels){listOf("Все языки")+channels.map{it.language}.filter{it!="Не указан"}.distinct().sorted()}
  val genres=listOf("Все жанры","Музыка","Новости","Спорт","Кино","Детские","Познавательные","Развлекательные","Другое")
