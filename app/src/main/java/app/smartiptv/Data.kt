@@ -64,7 +64,8 @@ object Repo {
   }
   return out
  }
- fun isWorking(c:Context,ch:Ch):Boolean=status(c).contains(ch.url)&&status(c).getInt(ch.url,1)==0\n fun load(c:Context):List<Ch>{
+ fun isWorking(c:Context,ch:Ch):Boolean=status(c).contains(ch.url)&&status(c).getInt(ch.url,1)==0
+ fun load(c:Context):List<Ch>{
   val selected=enabledSources(c)
   val result=sources.filter{it.id in selected}.flatMap{src->val f=file(c,src.id);if(f.exists())runCatching{parse(f.readText(),src)}.getOrDefault(emptyList())else emptyList()}
   return result.distinctBy{it.url}
