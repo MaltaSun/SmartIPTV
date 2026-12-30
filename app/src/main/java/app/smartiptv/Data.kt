@@ -26,7 +26,7 @@ object Repo {
  } }
  fun parse(text:String):List<Ch>{
   val out=mutableListOf<Ch>();var info=""
-  fun attr(k:String)=Regex("""(?:^|\\s)$k="([^"]*)"""").find(info)?.groupValues?.get(1).orEmpty()
+  fun attr(k:String)=Regex(k + "=\"([^\"]*)\"").find(info)?.groupValues?.get(1).orEmpty()
   text.lineSequence().map{it.trim()}.forEach{l->
    if(l.startsWith("#EXTINF"))info=l
    else if(info.isNotEmpty()&&l.isNotEmpty()&&!l.startsWith("#")){
