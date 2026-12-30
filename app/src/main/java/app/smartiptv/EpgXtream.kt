@@ -3,6 +3,8 @@ package app.smartiptv
 import android.util.Xml
 import org.json.JSONArray
 import org.xmlpull.v1.XmlPullParser
+import java.io.BufferedInputStream
+import java.util.zip.GZIPInputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -25,7 +27,7 @@ object XmltvRepository {
   val con=URL(url).openConnection() as HttpURLConnection
   con.connectTimeout=15000;con.readTimeout=45000;con.setRequestProperty("User-Agent","SmartIPTV/1.0")
   try {
-   val parser=Xml.newPullParser();con.inputStream.use{parser.setInput(it,"UTF-8")
+   val parser=Xml.newPullParser();val raw=BufferedInputStream(con.inputStream);val stream=if(url.substringBefore("?").endsWith(".gz",true))GZIPInputStream(raw)else raw;stream.use{parser.setInput(it,"UTF-8")
     val result=linkedMapOf<String,MutableList<EpgProgram>>()
     var event=parser.eventType;var channel="";var start="";var stop="";var title="";var desc=""
     while(event!=XmlPullParser.END_DOCUMENT){
@@ -54,7 +56,7 @@ object XmltvRepository {
 
 object XtreamClient {
  private fun enc(s:String)=URLEncoder.encode(s,"UTF-8")
- fun load(baseUrl:String,username:String,password:String):List<Ch>{
+ fun epgUrl(baseUrl:String,username:String,password:String):String{val base=baseUrl.trim().trimEnd('/');return "$base/xmltv.php?username=${enc(username)}&password=${enc(password)}"}\n fun load(baseUrl:String,username:String,password:String):List<Ch>{
   val base=baseUrl.trim().trimEnd('/')
   require(base.startsWith("http://")||base.startsWith("https://")){"Адрес сервера должен начинаться с http:// или https://"}
   val url="$base/player_api.php?username=${enc(username)}&password=${enc(password)}&action=get_live_streams"
