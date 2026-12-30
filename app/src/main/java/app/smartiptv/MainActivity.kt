@@ -289,7 +289,7 @@ private fun SmartIptvHome(
 
 @Composable private fun ChoiceDialog(title:String,options:List<String>,selected:String,onSelect:(String)->Unit,onDismiss:()->Unit){
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Box(Modifier.fillMaxWidth(0.55f).heightIn(max=620.dp).clip(RoundedCornerShape(22.dp)).background(Panel)){
+  Box(Modifier.fillMaxWidth(0.9f).widthIn(max=700.dp).heightIn(max=620.dp).clip(RoundedCornerShape(22.dp)).background(Panel)){
    Column(Modifier.padding(22.dp)){
     Text(title,fontSize=20.sp,fontWeight=FontWeight.Bold,color=Color.White)
     Spacer(Modifier.height(12.dp))
@@ -305,7 +305,7 @@ private fun SmartIptvHome(
 @Composable private fun SourcesDialog(enabled:Set<String>,onSave:(Set<String>)->Unit,onDismiss:()->Unit){
  var selected by remember(enabled){mutableStateOf(enabled)}
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Box(Modifier.fillMaxWidth(0.62f).heightIn(max=650.dp).clip(RoundedCornerShape(22.dp)).background(Panel)){
+  Box(Modifier.fillMaxWidth(0.9f).widthIn(max=760.dp).heightIn(max=650.dp).clip(RoundedCornerShape(22.dp)).background(Panel)){
    Column(Modifier.padding(22.dp)){
     Text("ИСТОЧНИКИ КАНАЛОВ",fontSize=20.sp,color=Color.White,fontWeight=FontWeight.Bold)
     LazyColumn(Modifier.weight(1f,false)){items(Repo.sources){src->
@@ -344,7 +344,7 @@ private fun SmartIptvHome(
 }
 @Composable private fun FormDialog(title:String,onDismiss:()->Unit,content:@Composable ColumnScope.()->Unit){
  Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
-  Box(Modifier.fillMaxWidth(0.55f).clip(RoundedCornerShape(22.dp)).background(Panel)){
+  Box(Modifier.fillMaxWidth(0.9f).widthIn(max=760.dp).clip(RoundedCornerShape(22.dp)).background(Panel)){
    Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
     Text(title,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Bold);content()
     Button(onClick=onDismiss){Text("Закрыть")}
