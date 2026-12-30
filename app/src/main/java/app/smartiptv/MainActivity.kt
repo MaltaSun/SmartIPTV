@@ -6,7 +6,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -16,40 +15,18 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.nativeKeyEvent
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -62,7 +39,6 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
 private val Night = Color(0xFF080B13)
 private val Panel = Color(0xFF121A2A)
 private val Accent = Color(0xFF37D7FF)
@@ -190,7 +166,7 @@ private fun SmartIptvHome(
      Text(if(isLoading)"$phase · $progress%" else "Каталог обновлён: "+SimpleDateFormat("dd.MM HH:mm",Locale.getDefault()).format(Date(Repo.prefs(context).getLong("updated",0))),fontSize=12.sp,color=Muted)
     }
     if(isLoading){
-     Spacer(Modifier.height(6.dp));androidx.tv.material3.LinearProgressIndicator(progress={progress/100f},modifier=Modifier.fillMaxWidth().height(3.dp))
+     Spacer(Modifier.height(6.dp));ProgressTrack(progress)
     }
     if(error.isNotBlank()){
      Text(error,color=Color(0xFFFF9A9A),modifier=Modifier.padding(vertical=8.dp))
@@ -375,5 +351,16 @@ private fun SmartIptvHome(
   BasicTextField(value,onChange,singleLine=true,visualTransformation=if(secret)PasswordVisualTransformation()else VisualTransformation.None,textStyle=androidx.compose.ui.text.TextStyle(color=Color.White,fontSize=14.sp),modifier=Modifier.fillMaxWidth().background(Color(0xFF202B40),RoundedCornerShape(10.dp)).padding(12.dp),decorationBox={inner->
    Box{if(value.isEmpty())Text(placeholder,color=Color(0xFF697B98),fontSize=13.sp);inner()}
   })
+ }
+}
+
+@Composable private fun ProgressTrack(progress:Int){
+ Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF263349))){
+  Box(Modifier.fillMaxWidth(progress.coerceIn(0,100)/100f).fillMaxHeight().background(Accent))
+ }
+}
+@Composable private fun LoadingRing(modifier:Modifier=Modifier){
+ androidx.compose.foundation.Canvas(modifier.size(48.dp)){
+  drawArc(color=Accent,startAngle=-90f,sweepAngle=270f,useCenter=false,style=androidx.compose.ui.graphics.drawscope.Stroke(width=4.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round))
  }
 }
